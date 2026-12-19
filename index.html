@@ -63,6 +63,7 @@ select.on{border-color:var(--on);background:var(--soft);font-weight:700}
 <input id="q" type="search" placeholder="種目名・ことばで検索（例：ジャベリン）" aria-label="検索">
 <fieldset><legend>レベル</legend><div class="ch" id="lv"></div></fieldset>
 <fieldset><legend>目的</legend><div class="ch" id="sk"></div></fieldset>
+<div class="ch"><button type="button" id="fo">図つきの種目だけ</button></div>
 <div class="sel">
 <label><span>生徒の悩み</span><select id="sy"></select></label>
 <label><span>種類</span><select id="ca"></select></label>
@@ -87,6 +88,16 @@ h3{font-size:18px}h3 small{font-size:13px;font-weight:500;color:var(--sub);margi
 .x{padding:12px 0 4px;font-size:15.5px}.x dl{margin:0;display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:7px 8px}.x dt{font-weight:900;color:var(--link)}.x dd{margin:0}.x .w1{color:light-dark(#b51524,#ff8d96)}
 .add{width:44px;height:44px;border-radius:50%;border:2px solid var(--on);background:none;color:var(--on);font-size:24px;font-weight:700;line-height:1;padding:0;justify-self:end}
 .add[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-size:18px}
+h3 em{font-style:normal;font-size:13px;background:var(--soft);color:var(--link);border-radius:4px;padding:2px 6px;margin-left:6px}
+figure{margin:0 0 12px;background:var(--soft);border-radius:10px;padding:10px 12px;max-width:440px}figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;margin-top:6px}figcaption b{margin-right:.6em}
+figure path,figure polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+figure{--o:light-dark(#d92332,#ff6672);--n:light-dark(#0b4fc4,#8db8ff);--i:light-dark(#8592a6,#8496b3);--t:light-dark(#9dbbe8,#42618f)}
+figure .o{fill:var(--o)}figure .n{fill:var(--n)}figure .i{fill:var(--i)}figure .g{fill:var(--t)}figure .u{fill:var(--soft);stroke:var(--ink);stroke-width:1.4;stroke-dasharray:3 2.5}
+figure .tr{stroke:var(--t);stroke-width:2.5;stroke-dasharray:5 6}figure .ra{stroke:var(--t);stroke-width:2}figure .la{stroke:var(--i);stroke-width:1.5;stroke-dasharray:3 6}
+figure .ar{stroke:var(--ink);stroke-width:2}figure .sn{stroke:var(--t);stroke-width:3}figure .sp{stroke:var(--t);stroke-width:4}
+figure .bo{stroke:var(--ink);stroke-width:7}figure .bo.in{stroke:var(--i)}figure .bo.ou{stroke:var(--o)}figure .ha{stroke:var(--n);stroke-width:6}figure .po{stroke:var(--ink);stroke-width:3}figure .hd{fill:var(--ink)}
+figure text{font-size:13px;font-weight:700;fill:var(--ink);text-anchor:middle}
 #no{padding:40px 0;font-weight:700}
 footer{margin-top:40px;background:var(--blue);color:#fff;padding-block:26px}footer h2{font-size:20px;margin-bottom:8px}footer p{max-width:44em;font-size:15px;margin-bottom:8px}footer a{color:#fff}
 #go{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:14px;min-height:52px;padding:0 24px;border:0;border-radius:30px;background:var(--red);color:#fff;font-weight:900;white-space:nowrap;box-shadow:0 4px 14px #0005}
@@ -364,7 +375,7 @@ const D=`
 const $=i=>document.getElementById(i),E=[...document.querySelectorAll('#sy,#ca,#te,#au')];
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt()+96)).replace(/[・\s]/g,'');
-let st={l:'',s:'',y:'',c:'',t:'',u:'',q:''};
+let st={l:'',s:'',y:'',c:'',t:'',u:'',q:'',f:''};
 let menu=get('bari-menu',[]).filter(n=>D.some(d=>d.n===n)),all=false;
 const names=(m,k)=>[...k].map(c=>m[c]).join('、');
 D.forEach(d=>d.k=norm([d.n,d.o,d.a,d.h,d.p,names(SK,d.s),names(SY,d.y)].join(' ')));
@@ -374,21 +385,82 @@ opts('sy',SY);opts('ca',CA);opts('te',TE);opts('au',AU);
 const M={sy:'y',ca:'c',te:'t',au:'u'};
 const chips=(id,m,f)=>{$(id).innerHTML=Object.entries(m).map(([k,v])=>`<button type="button" data-k="${k}">${v}</button>`).join('');$(id).onclick=e=>{const k=e.target.dataset.k;if(k){st[f]=st[f]===k?'':k;draw()}}};
 chips('lv',LV,'l');chips('sk',SK,'s');
-const card=d=>`<article><details${all?' open':''}><summary><h3>${d.n}${d.o?`<small>${d.o}</small>`:''}</h3><p class="aim">${d.a}</p><div class="m"><span class="lv" aria-label="${names(LV,d.l)}">${['初','中','上','エ'].map((x,i)=>`<i${d.l.includes(i+1)?' class="y"':''}>${x}</i>`).join('')}</span><span class="k">${[...d.s].map(s=>`<b>${SK[s]}</b>`).join('')}</span></div></summary><div class="x"><dl><dt>やり方</dt><dd>${d.h}</dd><dt>見る点</dt><dd>${d.p}</dd><dt>効く悩み</dt><dd>${names(SY,d.y)}</dd><dt>斜面</dt><dd>${names(TE,d.t)}</dd>${d.u?`<dt>向く対象</dt><dd>${names(AU,d.u)}</dd>`:''}${d.w?`<dt class="w1">注意</dt><dd>${d.w}</dd>`:''}</dl></div></details><button class="add" type="button" data-n="${d.n}"></button></article>`;
+// ── 図：部品を組み合わせて描く。種目名 → {v:見る向き, c:説明, d:絵, h:高さ}
+// 上から見た図は、画面の下が谷。角度 a は谷向きを0、右向きを90とする。
+const R=n=>Math.round(n*10)/10,rad=a=>a*Math.PI/180;
+const ski=(x,y,a,k,L=38)=>`<path class="${k}" transform="translate(${R(x)} ${R(y)}) rotate(${R(-a)})" d="M-3 ${-L/2}H3V${L/2-8}L0 ${L/2}L-3 ${L/2-8}Z"/>`;
+// 2本の板。s=1 は進行方向が谷なら画面右の板。w:ハの字の角度
+const two=(p,kR,kL,w=0,L=38)=>[[1,kR],[-1,kL]].map(([s,k])=>{const g=s*(5.5+Math.sin(rad(Math.abs(w)))*L/2),a=rad(p.a);return ski(p.x+g*Math.cos(a),p.y-g*Math.sin(a),p.a-s*w,k,L)}).join('');
+const line=(f,k='tr',n=90)=>`<path class="${k}" d="M${Array.from({length:n+1},(_,i)=>f(i/n).map(R).join(' ')).join('L')}"/>`;
+const at=(f,t)=>{const a=f(t-.004),b=f(t+.004),c=f(t);return{x:c[0],y:c[1],a:Math.atan2(b[0]-a[0],b[1]-a[1])*180/Math.PI}};
+const arrow=(x,y,X,Y)=>{const a=Math.atan2(Y-y,X-x),q=d=>`${R(X-8*Math.cos(a+d))} ${R(Y-8*Math.sin(a+d))}`;return`<path class="ar" d="M${x} ${y}L${X} ${Y}M${q(.5)}L${X} ${Y}L${q(-.5)}"/>`};
+const tx=(x,y,s)=>`<text x="${x}" y="${y}">${s}</text>`;
+const tani=H=>arrow(16,H-58,16,H-30)+tx(16,H-12,'谷');
+const S=(cx,amp,y0,y1,n=1)=>t=>[cx+amp*Math.sin(2*Math.PI*n*t),y0+(y1-y0)*t];
+const turns=(f,ts,fn)=>line(f)+ts.map(([t,s])=>fn(at(f,t),s)).join('');
+const apex=[[.25,1],[.75,-1]],big=S(165,72,14,206);
+const oi=(p,s,o,i,w=0)=>s>0?two(p,o,i,w):two(p,i,o,w);
+// 向き a(t) を足し合わせて通り道を作る
+const walk=(x,y,len,fa)=>{const P=[[x,y]];for(let i=0;i<200;i++){const a=rad(fa(i/200)),q=P[i];P.push([q[0]+len/200*Math.sin(a),q[1]+len/200*Math.cos(a)])}return t=>{const u=Math.min(199.99,Math.max(0,t*200)),i=u|0,m=u-i;return[0,1].map(j=>P[i][j]*(1-m)+P[i+1][j]*m)}};
+const pl=(k,...p)=>`<polyline class="${k}" points="${p.map(q=>q.map(R).join(',')).join(' ')}"/>`;
+// 横から見た人（右向き）。h:0低い〜1高い、r:前後の傾き
+const side=(x,y,h,r=0,up=0)=>{const A=[0,-6],K=[20-10*h,-26-4*h],H=[K[0]-26+22*h,K[1]-12-14*h],C=[H[0]+20-11*h,H[1]-27-8*h],N=[C[0]+24,C[1]+20];return`<g transform="translate(${x} ${y-up})"><path class="n" d="M-36 -3H34L44 -9L46 -7L35 1H-36Z"/><g transform="rotate(${r})">${pl('bo',A,K,H,C)}${pl('ha',C,[C[0]+8,C[1]+18],N)}<circle class="hd" cx="${R(C[0]+5)}" cy="${R(C[1]-14)}" r="9"/></g></g>`};
+// 正面から見た人。画面右が外足
+const front=(x,y,arms)=>`<g transform="translate(${x} ${y})"><path class="sn" d="M-95 2H95"/>${pl('bo in',[-18,-60],[6,-34],[-6,-6])}${pl('bo ou',[-18,-60],[26,-36],[50,-6])}${pl('bo',[-18,-60],[8,-108])}${arms}<circle class="hd" cx="18" cy="-128" r="11"/><path class="bo in" d="M-16 0L4 -6"/><path class="bo ou" d="M40 0L60 -7"/></g>`;
+const snow=(y,a=40,b=300)=>`<path class="sn" d="M${a} ${y}H${b}"/>`;
+const lane=(a,b,H)=>`<path class="la" d="M${a} 8V${H-8}M${b} 8V${H-8}"/>`;
+const ow='赤は体重を乗せる外足、灰色は内足。';
+const wedge3=(l)=>[10,20,32].map((w,i)=>two({x:70+i*95,y:65,a:0},'n','n',w,58)+tx(70+i*95,124,l[i])).join('');
+const FIG={
+'プルークボーゲン':{c:ow+'ハの字のまま、曲がる外側の足に乗る。',d:tani(220)+turns(big,apex,(p,s)=>oi(p,s,'o','i',17))},
+'プルーク直滑降':{c:'左右を同じだけ開き、真下へ進む。',h:190,d:tani(190)+`<path class="tr" d="M165 14V176"/>`+[45,135].map(y=>two({x:165,y,a:0},'n','n',20,52)).join('')},
+'直滑降からプルーク':{c:'平行とハの字を、足だけで切り替える。',h:135,d:two({x:65,y:60,a:0},'n','n',0,58)+arrow(100,60,125,60)+two({x:165,y:60,a:0},'n','n',22,58)+arrow(205,60,230,60)+two({x:268,y:60,a:0},'n','n',0,58)+tx(65,122,'進む')+tx(165,122,'ゆっくり')+tx(268,122,'進む')},
+'プルークの大小':{c:'大きく開くほど、ゆっくりになる。',h:135,d:wedge3(['小','中','大'])},
+'ピザの焼き加減':{c:'注文の大きさに合わせて板を開く。',h:135,d:wedge3(['Sピザ','Mピザ','Lピザ'])},
+'山開きシュテム':{c:'赤は次の外足になる山足。開いて乗り、谷足をそろえる。',h:230,d:(()=>{const f=walk(40,22,330,t=>t<.35?76:76-152*Math.min(1,(t-.35)/.45)),q=t=>at(f,t),b=q(.35);return tani(230)+line(f)+two(q(.12),'o','i')+`<g>${ski(b.x-8,b.y-17,b.a-28,'o')}${ski(b.x-1,b.y+7,b.a,'i')}</g>`+two(q(.58),'o','i')+two(q(.9),'o','i')+tx(72,64,'斜滑降')+tx(196,30,'開く')+tx(270,118,'そろえる')})()},
+'横滑り':{c:'板は横向きのまま、角をゆるめて真下へずれる。',h:200,d:tani(200)+lane(105,225,200)+two({x:165,y:40,a:90},'n','n',0,74)+arrow(165,64,165,128)+two({x:165,y:158,a:90},'n','n',0,74)},
+'ピボットスリップ':{c:'横滑りから脚だけで板を回し、反対向きの横滑りへ。点線の幅から出ない。',h:250,d:tani(250)+lane(115,215,250)+two({x:165,y:34,a:-90},'n','n',0,62)+arrow(165,54,165,76)+two({x:165,y:119,a:0},'n','n',0,62)+arrow(165,162,165,184)+two({x:165,y:212,a:90},'n','n',0,62)},
+'木の葉落とし':{c:'板の向きは変えず、斜め前と斜め後ろへ交互にずれる。',h:220,d:tani(220)+two({x:105,y:30,a:90},'n','n',0,62)+arrow(142,44,190,74)+two({x:225,y:92,a:90},'n','n',0,62)+arrow(188,108,140,138)+two({x:105,y:156,a:90},'n','n',0,62)+arrow(142,170,190,198)+tx(212,52,'斜め前へ')+tx(236,134,'斜め後ろへ')},
+'ホッケーストップ':{c:'直滑降から両脚を一気に横へ向け、角を立てて止まる。上体は谷向き。',h:210,d:tani(210)+`<path class="tr" d="M165 10V150"/>`+two({x:165,y:44,a:0},'n','n',0,56)+arrow(200,50,200,120)+two({x:165,y:158,a:90},'n','n',0,74)+[-28,-10,10,28].map(i=>`<path class="sp" d="M${165+i} 174L${165+i*1.4} 192"/>`).join('')},
+'山回りガーランド':{c:'斜滑降から浅く山側へ回って減速。同じ向きに繰り返す。',h:200,d:(()=>{const f=walk(45,20,290,t=>{const u=t*3%1;return u<.8?42+62*u/.8:91-49*(u-.8)/.2});return tani(200)+line(f)+[.12,.25,.45,.585,.78,.92].map((t,i)=>two(at(f,t),i%2?'i':'n',i%2?'o':'n',0,30)).join('')})()},
+'谷回りガーランド':{c:'谷へ向き始め、真下を向く前に山側へ戻す。反対側へは回らない。',h:220,d:(()=>{const f=walk(45,20,310,t=>62+32*Math.cos(t*4*Math.PI));return tani(220)+line(f)+[.08,.25,.42,.58,.75,.92].map(t=>two(at(f,t),'n','n',0,30)).join('')})()},
+'斜滑降':{c:'赤は体重を多めに乗せる谷足。山側エッジで一本の線を残す。',h:150,d:tani(150)+line(t=>[50+240*t,30+80*t])+[.2,.75].map(t=>two(at(t2=>[50+240*t2,30+80*t2],t),'i','o',0,48)).join('')},
+'外足ターン':{c:'点線は浮かせた内足。赤の外足だけで弧を描く。',d:tani(220)+turns(big,apex,(p,s)=>oi(p,s,'o','u'))},
+'内足ターン':{c:'赤は体重を乗せる内足（小指側）。点線は浮かせた外足。',d:tani(220)+turns(big,apex,(p,s)=>oi(p,s,'u','o'))},
+'ジャベリンターン':{c:'浮かせた内板（点線）を、外板の前へ斜めに交差させる。',d:tani(220)+turns(big,apex,(p,s)=>{const a=rad(p.a);return ski(p.x+s*6*Math.cos(a),p.y-s*6*Math.sin(a),p.a,'o',48)+ski(p.x+s*4+10*Math.sin(a),p.y+10*Math.cos(a),p.a+s*42,'u',48)})},
+'サウザンドステップ':{c:'細かく足踏みしながら、少しずつ板の向きを変え続ける。',h:240,d:tani(240)+(()=>{const f=S(165,85,16,226);return line(f)+Array.from({length:11},(_,i)=>{const t=.04+i*.092,p=at(f,t);return two(p,i%2?'o':'u',i%2?'u':'o',0,24)}).join('')})()},
+'平地スケーティング':{c:'赤の板の内エッジで蹴り、次の板へ体ごと乗り込む。',h:150,d:[0,1,2,3,4].map(i=>ski(55+i*50,i%2?100:50,i%2?68:112,i%2?'o':'n',54)).join('')+arrow(120,134,210,134)+tx(245,139,'進む')},
+'ダックウォーク':{c:'トップを開いたV字で、内エッジに乗って登る。',h:200,d:arrow(40,150,40,90)+tx(40,172,'登る')+[0,1,2,3].map(i=>ski(165+(i%2?24:-24),165-i*40,i%2?145:215,i%2?'o':'n',52)).join('')},
+'階段登行':{c:'板を真横に置き、一段ずつ登る。山側エッジで支える。',h:200,d:tani(200)+[0,1,2].map(i=>two({x:165,y:165-i*55,a:90},i<2?'g':'n',i<2?'g':'n',0,74)).join('')+arrow(235,160,235,60)+tx(258,114,'登る')},
+'レールターン':{c:'両足を同じだけ傾け、細い2本の線を残す。',d:tani(220)+[-9,9].map(g=>line(t=>{const p=at(big,t),a=rad(p.a);return[p.x+g*Math.cos(a),p.y-g*Math.sin(a)]},'ra')).join('')+apex.map(([t])=>{const p=at(big,t),a=rad(p.a);return[-9,9].map(g=>ski(p.x+g*Math.cos(a),p.y-g*Math.sin(a),p.a,'n')).join('')}).join('')},
+'砂時計':{c:'大きい弧から小さい弧へ縮め、また大きく広げる。',h:250,d:tani(250)+line(t=>{const u=2*t-1;return[170-(18+62*Math.abs(u)**1.3)*Math.sin(2*Math.PI*(2.6*u-1.4*u*Math.abs(u))),12+226*t]},'tr',240)+tx(285,50,'大きく')+tx(240,128,'小さく')+tx(285,210,'大きく')},
+'大回りから小回り':{c:'弧の大きさを、大・中・小と順に短くする。',h:260,d:tani(260)+line(t=>[170+(82-62*t)*Math.sin(2*Math.PI*(t+2.7*t*t)),10+240*t],'tr',260)+tx(285,50,'大回り')+tx(262,135,'中回り')+tx(235,225,'小回り')},
+'直滑降の屈伸':{v:'横',c:'高さを変えても、足首が曲がり、足裏の真ん中に乗り続ける。',h:160,d:snow(126)+side(85,122,0)+arrow(145,70,175,70)+side(225,122,1)+tx(90,150,'低い')+tx(230,150,'高い')},
+'直滑降ジャンプ':{v:'横',c:'板を雪面と平行に上げ、トップとテールを同時に下ろす。',h:160,d:snow(134)+side(85,130,.45)+arrow(140,92,168,78)+side(225,130,.6,0,16)+tx(90,154,'構える')+tx(230,154,'板は水平')},
+'その場の前後ゆらし':{v:'横',c:'前と後ろを感じてから、揺れを小さくして真ん中で止まる。',h:160,d:snow(126,10,310)+side(52,122,.7,11)+side(155,122,.7)+side(258,122,.7,-13)+tx(52,150,'前')+tx(155,150,'真ん中')+tx(258,150,'後ろ')},
+'コブの横断':{v:'横',c:'山で脚を曲げ、谷で伸ばす。点線のように頭の高さを保つ。',h:180,d:`<path class="sn" d="${'M'+Array.from({length:81},(_,i)=>`${i*4} ${R(146-12*Math.cos((i*4-70)/90*Math.PI))}`).join('L')}"/><path class="la" d="M20 51H300"/>`+side(70,132,0)+side(160,156,1)+side(250,132,0)+tx(70,174,'曲げる')+tx(160,178,'伸ばす')+tx(250,174,'曲げる')},
+'外手でブーツタッチ':{v:'正面',c:'赤は体重を乗せる外脚。青い外手をブーツへ。腰は内側、肩は外側。',h:170,d:front(160,155,pl('bo in',[8,-108],[-22,-92],[-36,-74])+pl('ha',[8,-108],[42,-70],[53,-28]))},
+'飛行機ターン':{v:'正面',c:'赤は体重を乗せる外脚。外側の翼を下げ、外足の上へ寄る。',h:170,d:front(160,155,pl('ha',[-44,-126],[8,-106],[62,-86]))},
+'ストック水平持ち':{v:'正面',c:'赤は体重を乗せる外脚。ストックが雪面と平行か、内側へ傾かないかを見る。',h:170,d:front(160,155,pl('ha',[8,-108],[-22,-92],[-18,-76])+pl('ha',[8,-108],[38,-94],[34,-76])+`<path class="po" d="M-52 -76H68"/>`)},
+};
+const fig=n=>{const f=FIG[n];return f?`<figure><svg viewBox="0 0 320 ${f.h||220}" role="img" aria-label="${n}の図。${f.c}">${f.d}</svg><figcaption><b>${f.v==='横'?'横':f.v||'上'}から見た図</b>${f.c}</figcaption></figure>`:''};
+const card=d=>`<article><details${all?' open':''}><summary><h3>${d.n}${FIG[d.n]?'<em>図</em>':''}${d.o?`<small>${d.o}</small>`:''}</h3><p class="aim">${d.a}</p><div class="m"><span class="lv" aria-label="${names(LV,d.l)}">${['初','中','上','エ'].map((x,i)=>`<i${d.l.includes(i+1)?' class="y"':''}>${x}</i>`).join('')}</span><span class="k">${[...d.s].map(s=>`<b>${SK[s]}</b>`).join('')}</span></div></summary><div class="x">${fig(d.n)}<dl><dt>やり方</dt><dd>${d.h}</dd><dt>見る点</dt><dd>${d.p}</dd><dt>効く悩み</dt><dd>${names(SY,d.y)}</dd><dt>斜面</dt><dd>${names(TE,d.t)}</dd>${d.u?`<dt>向く対象</dt><dd>${names(AU,d.u)}</dd>`:''}${d.w?`<dt class="w1">注意</dt><dd>${d.w}</dd>`:''}</dl></div></details><button class="add" type="button" data-n="${d.n}"></button></article>`;
 const marks=()=>{document.querySelectorAll('.add').forEach(b=>{const on=menu.includes(b.dataset.n);b.setAttribute('aria-pressed',on);b.textContent=on?'✓':'＋';b.setAttribute('aria-label',b.dataset.n+'をメニューに'+(on?'入れた。外す':'入れる'))});$('go').hidden=!menu.length;$('go').style.display=menu.length?'':'none';$('go').textContent=`今日のメニュー ${menu.length}種目`;put('bari-menu',menu)};
 const draw=()=>{
  const q=st.q.split(/\s+/).map(norm).filter(Boolean);
- let r=D.filter(d=>(!st.l||d.l.includes(st.l))&&(!st.s||d.s.includes(st.s))&&(!st.y||d.y.includes(st.y))&&(!st.t||d.t.includes(st.t))&&(!st.u||d.u.includes(st.u))&&(st.c===''||d.c==st.c)&&q.every(w=>d.k.includes(w)));
+ let r=D.filter(d=>(!st.l||d.l.includes(st.l))&&(!st.s||d.s.includes(st.s))&&(!st.y||d.y.includes(st.y))&&(!st.t||d.t.includes(st.t))&&(!st.u||d.u.includes(st.u))&&(st.c===''||d.c==st.c)&&(!st.f||FIG[d.n])&&q.every(w=>d.k.includes(w)));
  if(st.s)r.sort((a,b)=>a.s.indexOf(st.s)-b.s.indexOf(st.s));
  $('list').innerHTML=CA.map((c,i)=>{const g=r.filter(d=>d.c===i);return g.length?`<section><h2><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${GL[i]}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>${c}<small>${g.length}</small></h2><div class="g">${g.map(card).join('')}</div></section>`:''}).join('')||'<p id="no">合う種目がありません。条件を1つ外してみてください。</p>';
  $('n').textContent=r.length;
  for(const [id,f] of [['lv','l'],['sk','s']])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st[f]));
+ $('fo').setAttribute('aria-pressed',!!st.f);
  E.forEach(e=>{e.value=st[M[e.id]];e.classList.toggle('on',e.value!=='')});
  if($('q').value!==st.q)$('q').value=st.q;
  $('clr').hidden=!Object.values(st).some(v=>v!=='');
  $('open').textContent=all?'すべて閉じる':'すべて開く';marks();
 };
 E.forEach(e=>e.onchange=()=>{st[M[e.id]]=e.value;draw()});
+$('fo').onclick=()=>{st.f=st.f?'':'1';draw()};
 $('q').oninput=e=>{st.q=e.target.value;draw()};$('f').onsubmit=e=>{e.preventDefault();$('q').blur()};
 $('clr').onclick=()=>{for(const k in st)st[k]='';draw()};
 $('open').onclick=()=>{all=!all;document.querySelectorAll('#list details').forEach(d=>d.open=all);$('open').textContent=all?'すべて閉じる':'すべて開く'};
