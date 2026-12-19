@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>スキー バリトレ辞典</title>
+<meta name="description" content="スキー指導者のためのバリエーショントレーニング辞典">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b4fc4">
+<meta name="apple-mobile-web-app-title" content="バリトレ辞典">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1626);--ink:light-dark(#10203a,#eaf1fb);--sub:light-dark(#4b5b74,#a9b9d1);--line:light-dark(#d5deea,#2a3b57);--blue:light-dark(#0b4fc4,#0a3d99);--link:light-dark(#0b4fc4,#8db8ff);--red:#d92332;--soft:light-dark(#eaf2ff,#15263f);--on:light-dark(#0b4fc4,#8db8ff);--onink:light-dark(#fff,#0c1626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 "Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;padding-bottom:84px}
+.w{max-width:1160px;margin:auto;padding-inline:16px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:900;line-height:1.25}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+header .w{position:relative;padding-block:26px 24px}
+header h1{font-size:clamp(32px,6vw,48px);line-height:1.05}
+header p{margin-top:10px;max-width:24em}
+header svg{position:absolute;right:0;top:0;height:100%;width:46%;max-width:460px}
+@media(max-width:600px){header svg{width:36%}header p{max-width:13.5em}}
+</style>
+<header>
+<svg viewBox="0 0 300 160" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<path d="M180-10C290 20 290 50 200 68S110 112 210 130 290 160 280 180" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+<path d="M190-10C300 20 300 50 210 68S120 112 220 130 300 160 290 180" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+<g stroke-width="3" stroke="#fff"><path d="M232 18v34M162 84v34"/></g>
+<path d="M233 19l22 5-22 9z" fill="#ff4453"/><path d="M161 85l-22 5 22 9z" fill="#ff4453"/>
+</svg>
+<div class="w"><h1>スキー<br>バリトレ辞典</h1><p><b id="total"></b>種目を、レベル・目的・生徒の悩みから引けます。</p></div>
+</header>
+
+<style>
+#f{padding-block:16px 8px;display:grid;gap:14px}
+#q{width:100%;min-height:48px;border:2px solid var(--on);border-radius:8px;background:var(--bg);padding:0 14px;font-size:16px}
+fieldset{border:0;padding:0;margin:0}legend,label span{font-weight:700;font-size:14px;color:var(--sub);padding:0;margin-bottom:5px;display:block}
+.ch{display:flex;flex-wrap:wrap;gap:8px}
+.ch button{min-height:44px;padding:0 13px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-weight:700;font-size:15px}
+.ch button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink)}
+.sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:16px}
+select.on{border-color:var(--on);background:var(--soft);font-weight:700}
+#bar{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:2px solid var(--ink)}
+#bar .w{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px}
+#n{font-size:24px;font-weight:900}
+.t{border:0;background:none;color:var(--link);font-weight:700;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+.t[hidden]{display:none}
+</style>
+<style>
+#tip{background:var(--soft)}#tip .w{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding-block:10px;font-size:15px}#tip p{flex:1 1 220px}#tip[hidden],#ins[hidden]{display:none}
+</style>
+<div id="tip" hidden><div class="w"><p id="tt"></p><button class="p" id="ins" type="button" hidden>アプリとして追加</button><button class="t" id="tx" type="button">閉じる</button></div></div>
+<form id="f" class="w">
+<input id="q" type="search" placeholder="種目名・ことばで検索（例：ジャベリン）" aria-label="検索">
+<fieldset><legend>レベル</legend><div class="ch" id="lv"></div></fieldset>
+<fieldset><legend>目的</legend><div class="ch" id="sk"></div></fieldset>
+<div class="sel">
+<label><span>生徒の悩み</span><select id="sy"></select></label>
+<label><span>種類</span><select id="ca"></select></label>
+<label><span>斜面</span><select id="te"></select></label>
+<label><span>対象・形態</span><select id="au"></select></label>
+</div></form>
+<div id="bar"><div class="w"><span aria-live="polite"><span id="n"></span> 種目</span><span><button class="t" id="open" type="button">すべて開く</button> <button class="t" id="clr" type="button" hidden>条件を解除</button></span></div></div>
+
+<style>
+#list h2{font-size:24px;padding:30px 0 10px;display:flex;align-items:center;gap:10px}
+#list h2 svg{width:38px;height:38px;background:var(--blue);border-radius:8px;flex:none}
+#list h2 small{font-size:15px;color:var(--sub);font-weight:700}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:28px;align-items:start}
+article{border-top:1.5px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) 48px;padding-block:12px}
+details{grid-column:1}summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+h3{font-size:18px}h3 small{font-size:13px;font-weight:500;color:var(--sub);margin-left:6px}
+.aim{font-size:15px;margin:3px 0 8px}
+.m{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;font-weight:700}
+.lv{display:inline-flex;gap:2px}.lv i{font-style:normal;width:25px;text-align:center;line-height:23px;background:var(--soft);color:var(--sub);font-weight:500;opacity:.75}
+.lv i.y{background:var(--on);color:var(--onink);font-weight:900;opacity:1}
+.k{display:inline-flex;gap:5px}.k b{border:1.5px solid var(--ink);border-radius:20px;padding:0 9px;line-height:21px;font-weight:700}.k b:first-child{background:var(--ink);color:var(--bg)}
+.x{padding:12px 0 4px;font-size:15.5px}.x dl{margin:0;display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:7px 8px}.x dt{font-weight:900;color:var(--link)}.x dd{margin:0}.x .w1{color:light-dark(#b51524,#ff8d96)}
+.add{width:44px;height:44px;border-radius:50%;border:2px solid var(--on);background:none;color:var(--on);font-size:24px;font-weight:700;line-height:1;padding:0;justify-self:end}
+.add[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-size:18px}
+#no{padding:40px 0;font-weight:700}
+footer{margin-top:40px;background:var(--blue);color:#fff;padding-block:26px}footer h2{font-size:20px;margin-bottom:8px}footer p{max-width:44em;font-size:15px;margin-bottom:8px}footer a{color:#fff}
+#go{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:14px;min-height:52px;padding:0 24px;border:0;border-radius:30px;background:var(--red);color:#fff;font-weight:900;white-space:nowrap;box-shadow:0 4px 14px #0005}
+dialog{width:min(94vw,560px);max-height:86vh;border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:20px}dialog::backdrop{background:#0009}
+dialog ol{padding:0;margin:12px 0;list-style:none}dialog li{display:flex;align-items:center;gap:4px;border-top:1.5px solid var(--line);padding:6px 0}dialog li span{flex:1;font-weight:700}
+dialog li button{width:44px;height:44px;border:0;border-radius:8px;background:var(--soft);font-weight:900}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.p{min-height:48px;padding:0 20px;border:0;border-radius:8px;background:var(--on);color:var(--onink);font-weight:900}
+</style>
+<main id="list" class="w"></main>
+<footer><div class="w"><h2>使う前に</h2>
+<p>塗りつぶしの丸が主な目的、枠だけの丸が副次的な目的です。レベルの「初」はプルーク中心、「中」はパラレル習得中、「上」は1級前後、「エ」はテクニカル以上の目安です。</p>
+<p>レベル分けと斜面は一般的な目安で、全日本スキー連盟の公式な分類ではありません。雪質、混雑、受講者の体力に合わせて調整し、止まれる速度とコースのルールを守って行ってください。</p>
+<p>種目選びの参考：<a target="_blank" rel="noopener" href="https://www.psia-nw.org/wp-content/uploads/Exercises-2016.pdf">PSIA-NW Exercises</a>、<a target="_blank" rel="noopener" href="https://wachusett.com/wp-content/uploads/2022/07/KnowTheDrill-PDF.pdf">Wachusett Know the Drill</a></p>
+<p id="off" role="status"></p>
+</div></footer>
+<button id="go" type="button"></button>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh">今日のメニュー</h2><ol id="ml"></ol><div class="act"><button class="p" id="cp" type="button">文章でコピー</button><button class="t" id="rm" type="button">空にする</button><button class="t" id="cl" type="button">閉じる</button></div></dialog>
+
+<script>
+{
+const LV={1:'初級',2:'中級',3:'上級',4:'エキスパート'};
+const SK={B:'ポジション',P:'荷重',E:'角づけ',R:'回旋',T:'リズム・切り替え',U:'上体・ストック'};
+const SY={a:'後傾になる',b:'内倒する',c:'外足に乗れない',d:'上体が回る・振り込む',e:'テールを押し出す',f:'切り替えが途切れる',g:'脚や足首が硬い',h:'暴走する・止まれない',i:'怖がる・腰が引ける',j:'ハの字が残る・内脚が使えない',k:'手が下がる・ストックが合わない'};
+const CA=['準備・平地','直滑降・斜滑降','横滑り・エッジ','プルーク・シュテム','大回り・中回り','小回り','コブ・不整地','遊び・ペア・グループ'];
+const TE={f:'平地',g:'緩斜面',m:'中斜面',s:'急斜面',b:'コブ・不整地'};
+const AU={k:'子ども',s:'体力に不安のある人',p:'ペア',g:'グループ'};
+const GL=['M8 28H32M14 22H26','M20 6V34','M8 12L32 20M8 20L32 28','M18 8L10 32M22 8L30 32','M14 4C36 12 36 18 20 20S4 30 26 36','M20 3C30 7 30 10 20 12S10 17 20 20 30 25 20 28 10 33 20 37','M3 26Q9 10 15 26T27 26 39 26','M13 8V32M27 8V32'];
+// 種類|名前|別名|レベル|目的(先頭が主)|斜面|悩み|対象|ねらい|やり方|見るポイント|注意
+const D=`
+0|片足スケーティング|スクーター|1|BP|f|aci|kg|片足に乗って滑る感覚をつかむ|片足だけスキーを履き、もう一方の靴で雪を蹴って進む。左右を替える。|蹴ったあと、履いている足だけで2秒滑れるか
+0|その場の前後ゆらし|ロッキング|12|B|f|agi|ks|足裏の真ん中を見つける|止まったまま、すねでブーツの前、次にふくらはぎで後ろを押し、だんだん小さくして真ん中で止まる。|頭でなく足首から動いているか
+0|その場屈伸|フレックス・アンド・ストレッチ|12|BP|f|ag|ks|足首・ひざ・股関節を同時に曲げる|ストックなしで高い姿勢と低い姿勢をゆっくり往復する。|低くなってもすねがブーツの前に触れているか
+0|その場ジャンプ||12|B|f|ag|kg|板の中心に立つ|両足で小さく跳び、板を雪面と平行に上げて静かに下りる。|トップかテールだけが先に上がらないか
+0|足踏み||1|BP|f|ci|ksg|左右へ体重を移す|その場で板を平行に上げ下げする。慣れたら歩きながら続ける。|上げた板が水平か、上体が左右に大きく振れないか
+0|テール支点の扇回り|時計回し|1|R|f|ij|kg|足で板の向きを変える|テールをそろえたまま、トップを少しずつ開いて一周する。次はトップを支点に行う。|足元から向きを変えているか
+0|ダックウォーク|開脚登行|12|EP|fg|cij|kg|内エッジで雪をとらえる|トップを開いてV字にし、左右の内エッジに乗り替えて歩く。緩い上りへ進む。|板が後ろへ滑らず、一歩ごとに乗れているか
+0|階段登行||12|E|g|eh|kg|山側エッジで立つ|板を斜面に直角に置き、横向きに一歩ずつ登る。|ひざを山へ軽く倒し、上体は起きているか
+0|エッジのオン・オフ||12|E|g|ehg|s|足首とひざで角を調節する|斜面に横向きで立ち、角を少しゆるめて横へずれ、また立てて止まる。|上体を揺らさず足元で切り替えているか
+0|ブーツだけで回旋||12|R|f|dej|ksg|上体を残して脚を回す|板を外し、片足のブーツ底を雪につけて内外へひねる。|骨盤を動かさず、股関節から回っているか
+0|ブーツだけで外足立ち||123|PU|f|bc|sg|外足に重なる外向傾を知る|板を外して外足に立ち、へその向きを谷側へ、肩を雪面と平行にする。|内足を上げても立っていられるか
+0|壁押しの外脚|ペアプレス|234|PE|f|bceg|p|外力に負けない外脚の姿勢を知る|相手に腰を横から軽く押してもらい、外脚を長く使って受け止める。|腰が外へ折れず、足裏の内側で支えているか|押す側は急に離さず、止まった状態で行う
+0|ストックにぶら下がり||234|EU|f|bg|p|くの字姿勢を体感する|相手が束ねて持つストックの反対端を握り、体を内側へ傾けながら外足に立つ。|肩が内へ落ちず、骨盤から傾いているか|手を離す合図を決めておく
+0|平地スケーティング||1234|PB|f|acf|kg|蹴る足から滑る足へ乗り込む|V字で内エッジを蹴り、進む方へ体を運びながら滑る足に乗る。|乗った板が1回ごとに長く滑るか
+0|スケーティングのグライド延長||234|BP|f|acf||片足のバランスを伸ばす|一歩を3秒、4秒と長くし、片足で静かに滑り切る。|外エッジへ乗り替わるまで待てるか
+0|両足推進|ストック滑走|12|UB|f|ak|kg|手を前に置き上体を使う|両ストックを前に突き、足首を曲げながら後ろへ押して進む。|押したあと手がすぐ前に戻るか
+
+1|直滑降の足踏み||12|BP|g|acgi|kg|滑りながら左右へ乗り替える|緩い直滑降で板を平行に小さく上げ続ける。|テールから上がっているならかかとに乗りすぎ
+1|直滑降の屈伸|ゴリラとキリン|12|B|g|agi|ksg|高さを変えても中心に乗る|低い姿勢と高い姿勢を交互に作りながら直滑降する。|低いときにお尻が後ろへ落ちないか
+1|直滑降ジャンプ||123|B|g|ag|kg|着地で中心を確かめる|直滑降中に両足で軽く跳び、足首で柔らかく受ける。|トップとテールが同時に離れ、同時に着くか
+1|前後シャッフル|スノーシャッフル|123|B|g|aeg|ks|足首を使い続ける|板を雪につけたまま、左右の足を前後にすり合わせる。|止まらずに同じ幅で動かせるか
+1|直滑降の片足滑走||123|BP|g|ac||片足の真ん中に乗る|直滑降で片足を少し上げ、数秒保って左右を替える。|上げた板のトップが垂れず水平か
+1|トップだけ雪につける|テールリフト|123|B|g|a|k|前へ運ぶ感覚を知る|直滑降で片足のテールだけを上げ、トップは雪に残す。|腰を引かず、すねが前に触れているか
+1|スケーティング直滑降||234|PB|g|acf|g|落ちながら次の足へ乗る|緩斜面を下りながらスケーティングし、体を斜面の下へ運ぶ。|スピードが出ても腰が遅れないか
+1|直滑降からプルーク|ハの字チェンジ|1|RE|g|hij|ksg|足で形と速度を変える|平行とハの字を合図で切り替え、速い・遅いを作り分ける。|上体を動かさず、両足を同じだけ開けるか
+1|ウェーブ通過|うねり越え|123|BP|gb|agi|kg|足の曲げ伸ばしで雪面に合わせる|緩いうねりをまっすぐ通り、山で曲げ谷で伸ばす。|頭の高さがほぼ変わらないか
+1|斜滑降||12|EB|gm|cbh|sg|山側エッジで横切る|斜面を斜めに横切り、谷足を中心に一本の線を残す。|へそと肩がわずかに谷を向いているか
+1|谷足一本の斜滑降||234|PE|gm|bc||外足に乗る姿勢を先に作る|斜滑降で山側の板を上げ、谷足だけで横切る。|山側へ体が倒れないか
+1|山足一本の斜滑降||34|BE|gm|jf||次の外足に外エッジで乗る|斜滑降で谷側の板を上げ、山足の小指側で横切る。|足首がつぶれず、腰が山へ逃げないか
+1|斜滑降ステップアップ||23|PE|gm|cf|g|足から足へ乗り替える|斜滑降をしながら山側へ小刻みに踏み出し、登る方向へ進む。|踏み出した板が平行なまま滑るか
+1|斜滑降ジャンプ||234|BP|m|aeg||斜面上で中心に立つ|斜滑降で両足を軽く跳び、同じ山側エッジで着地する。|着地でずれずに止まらず進めるか|山側・後方の滑走者を確認してから始める
+1|斜滑降の屈伸||123|BE|gm|ag|s|角を保ったまま曲げ伸ばす|横切りながら低い・高いを繰り返し、板の線を一定に保つ。|伸びたときに角がほどけないか
+1|エッジだけで山回り|サイドカットトラバース|234|E|gm|eb|s|板のたわみに任せて曲がる|斜滑降から両足を山側へ傾け、ひねらず自然に止まるまで待つ。|雪面に2本の細い線が残るか
+
+2|横滑り|サイドスリップ|123|EP|m|eghd|sg|角をゆるめて速度を調節する|板を斜面に直角に置き、足首とひざで角をゆるめて真下へずれる。|左右の板が同じ速さでずれているか
+2|横滑りとストップの反復||123|EP|m|ehg|g|角づけの強弱を作る|2メートルずれて止まる、を繰り返す。止まる強さも変える。|止まるとき上体が谷側に残っているか
+2|前へ横滑り|斜め前横滑り|234|ER|m|eg||足裏の前後で方向を変える|横滑りのまま前寄りに乗り、斜め前へずれていく。|板の向きを変えずに進む方向だけ変わるか
+2|後ろへ横滑り||34|EB|m|ag||かかと側の圧を知る|横滑りからわずかに後ろ寄りに乗り、斜め後ろへずれる。|腰を落とさず足裏で調節できるか|後方に人がいないことを確認する
+2|木の葉落とし|フォーリングリーフ|234|BE|m|aeg||前後の乗り位置を自在にする|横滑りを斜め前と斜め後ろへ交互につなぎ、葉が落ちるように下る。|幅のある廊下から外れないか|後退時は進行方向を確認する
+2|片足木の葉落とし||4|BE|m|ag||片足で前後の圧を操る|谷足だけで木の葉落としを行い、慣れたら山足でも行う。|浮かせた足で支えにいかないか
+2|片足横滑り||34|EB|m|bcg||片足で角を微調整する|谷足一本で横滑りし、次に山足一本で行う。|ずれる速さを一定に保てるか
+2|ホッケーストップ||1234|RE|gm|dh|kg|脚の回旋と角づけで素早く止まる|直滑降から両脚を一気に横へ向け、角を立てて止まる。|上体が谷を向いたまま止まれるか
+2|ホッケースライド||34|RE|m|deg||回したあと角をゆるめて保つ|ホッケーストップの形に入り、止まらず真下へずれ続ける。|横に流れず真下へ進むか
+2|連続ホッケーストップ||34|RTE|m|df||左右へ素早く回す|廊下を決め、止まるたびに反対向きへ回し、左右交互に続ける。|肩が回らず谷を向き続けるか
+2|ピボットスリップ||34|RU|m|deg||上体と脚を分けて回す|谷向きの上体のまま横滑りし、板を平らにして脚だけで反対向きへ入れ替える。|幅が広がらず、真下に下りているか
+2|ピボットスリップ90度止め||234|RU|gm|de||回旋を半分に分けて覚える|横滑りから板を真下に向けて一度滑り、元の向きへ戻す。|板を向けるとき体が起き上がらないか
+2|横滑り360|スリップ・スピン|34|RB|g|adg||平らな板を回し続ける|緩斜面で板を平らにし、横・後ろ・横・前と一周する。|途中で谷側エッジが立たないか|空いた緩斜面で行い、後ろ向きの区間は短くする
+2|斜滑降と横滑りの切り替え||234|E|m|egh|s|切れとずれを使い分ける|斜滑降3秒、横滑り3秒を交互につないで斜面を横切る。|切り替えが足元だけでできるか
+2|エッジロック|山回りストップ|234|E|m|eb||最後に角をためる|横滑りから徐々に角を立て、ずれ幅を細くして切れで止まる。|急に立てず、だんだん強くなるか
+2|クラブウォーク|カニ歩き|4|EP|m|bcj||片方ずつ強く角を立てる|斜面でトップを谷に向けたハの字から、片足の内エッジに乗り、反対の板を引き寄せて横へ進む。|乗る足の角が逃げないか
+2|山回りガーランド||123|ER|gm|ehi|sg|ターン後半だけを取り出す|斜滑降から浅い山回りで速度を落とす、を同じ方向へ繰り返す。|足元が先に動き、上体が遅れて付いてくるか
+2|谷回りガーランド||234|RET|gm|efi|s|怖さの少ない形で谷へ入る|斜滑降から板を少し谷へ向け、真下を向く前に山回りで戻る。|谷へ向くとき体が後ろに残らないか
+
+3|プルーク直滑降||1|EB|g|hi|ksg|安定した制動の形を作る|トップを近づけテールを開き、両内エッジで一定の速度を保つ。|左右の開きと角が同じか
+3|プルークの大小||1|ER|g|hij|ksg|開き幅で速度を変える|小さなハの字と大きなハの字を合図で切り替える。|足で押し出し、腰が落ちないか
+3|プルークストップ・ポイント||1|E|g|hi|kg|狙った所で止まる|目印を決め、その手前で止まる。|あわてず徐々に減速できるか
+3|プルークボーゲン||1|PR|g|chi|ksg|外足の操作で曲がる|ハの字のまま片足へ体重を移し、ゆっくり左右につなぐ。|曲がる外側の足に乗れているか
+3|外ひざタッチ|外足タッチ|12|PU|g|bc|ksg|外足への荷重を形から覚える|プルークで曲がるとき、外側の手で外ひざに触れる。|腰が引けず、肩が外へ下がるか
+3|飛行機ターン||12|PU|g|bcd|kg|外側へ重心を寄せる|両手を広げ、曲がる外側の翼を下げて滑る。|手だけでなく外足に重みが移るか
+3|内足軽くトントン||12|P|g|bcj|kg|外足に乗れたか確かめる|プルークターン中、内足のテールを小さく何度も上げる。|上げても曲がり方が変わらないか
+3|大きな弧のプルーク||12|RT|g|deh|s|急がず弧を作る|声で5まで数えながら一つのターンを仕上げる。|谷を向く時間を飛ばしていないか
+3|プルーク幅チェンジ|プルークファーレン|1|RE|g|jh|kg|左右の脚を独立して使う|直滑降で片足だけ開いて戻し、左右交互に行う。|開かない板がまっすぐ進むか
+3|プルークから平行へ||12|RP|g|jcf|sg|後半で内脚をそろえる|ハの字で曲がり始め、山回りで内足を軽くして平行にする。|外足を引き寄せず、内足がそろうか
+3|内足を早くそろえる||2|RPT|g|jf|s|平行の時間を伸ばす|そろえる位置をターン終わり、真ん中、始めへと少しずつ早める。|小さなハの字でも外足に乗れているか
+3|内足の小指さがし||2|ER|g|j|s|内脚を傾けて使う|プルークターン中、内足の小指側に意識を向け、ひざを内側の進行方向へ開く。|内ひざが外ひざに近づきすぎないか
+3|山開きシュテム|シュテムターン|23|PT|gm|cfi|s|次の外足に先に乗る|山足を開いて新しい外足に乗り、谷足をそろえて回る。|開くだけでなく体重が移っているか
+3|谷開きシュテム||23|PET|gm|cfg||踏み替えのタイミングを知る|谷足を軽く開いて角を立て、その反力で山足へ乗り替える。|押したあと体が谷へ移るか
+3|シュテムから小シュテム||23|PRT|gm|jfe||開きを減らし平行に近づける|大きなシュテムから始め、10ターンかけて開きを消していく。|開きが減っても外足への乗り替えが残るか
+3|パワープルーク|ダイナミックプルーク|34|EP|m|bceg||強い外足の角づけを作る|中斜面で広めのハの字を保ち、外脚に強く乗って深い弧を描く。|内足に逃げず、外脚が長く使えているか
+3|プルークのカービング||34|E|g|eb||左右の板で切れる感覚を知る|緩斜面で狭いハの字を保ち、外足の内エッジだけで線を残す。|外板の跡がずれず細いか
+3|プルークジャベリン||34|PB|g|bcd||外足一本と上体の向きを同時に作る|プルークターン中、内板を持ち上げ、外板の前に交差させる。|内板を上げても外板の弧が続くか
+3|プルークのスピード変化||12|ET|g|hi|g|同じ形で速度を操る|3ターンはゆっくり、次の3ターンは少し速く、弧の深さで変える。|ブレーキでなく弧の深さを使っているか
+
+4|外足ターン||234|PB|gm|bcf||外足に乗り続ける|ターン中ずっと内足を上げ、切り替えで左右を替える。|内板が水平で、最後まで上がっているか
+4|内足ターン||4|BE|g|jf||内足の小指側で支える|内足一本でターンを仕上げ、切り替えで反対の内足に替える。|肩から倒れず足元で傾いているか
+4|切り替え前の踏み替え|外足から外足|34|PTB|gm|cf||次の外足を山足のうちにとらえる|ターンを終えたら山足に乗り替え、小指側から親指側へ角を替えて回る。|乗り替えから谷へ向くまで体が遅れないか
+4|1本足連続ターン||4|BET|g|ace||片足で両方のエッジを使う|片足を上げたまま左右両方向へターンする。|外エッジ側の弧が短くなりすぎないか|緩斜面で数ターンから。疲れたら中止する
+4|ジャベリンターン||34|PU|gm|bcd||外足荷重と外向を同時に作る|内板を上げて外板の前へ斜めに交差させ、外足一本で回る。|腰が外板の向きより外を向くか
+4|サウザンドステップ|千歩ターン|1234|BPT|g|acefg|kg|中心に乗り続け、待って曲がる|ターン中に細かく足踏みし、少しずつ向きを変え続ける。|切り替えで足踏みが止まらないか
+4|シャッフルターン||234|BT|gm|aeg|s|足首を固めず滑る|両足を前後にすり合わせながらターンを続ける。|弧の後半でも足が動くか
+4|ホップしながら大回り|サウザンドホップ|34|B|g|aeg||弧の全局面で中心に乗る|大きなターンの中で小さく跳び続ける。|着地が毎回同じ弧の線に戻るか
+4|内足トントン||234|P|gm|bcj|kg|外足荷重を途切れさせない|大回り中、内足を2回から5回、軽く上げ下げする。|上げる時に外足がぐらつかないか
+4|テールリフト・ターン||234|BP|gm|ac||前寄りに外足へ乗る|内足のトップは雪につけ、テールだけ上げて回る。|内足のかかとがお尻へ引けているか
+4|ロイヤルターン|ロイヤルクリスティ|4|BE|g|j||内足の外エッジに深く乗る|内足に乗り、浮かせた外足を後方へ伸ばして弧を描く。|乗る足の足首が曲がっているか|空いた緩斜面で、低速から行う
+4|チャールストン||4|BRT|g|jf||左右の足を素早く入れ替える|内足から内足へ小さく跳び替え、外足を外へ開く。|上体が静かで、足元だけが替わるか|エッジの引っかかりに注意し、緩斜面で行う
+4|スケーティングターン||34|PTE|gm|acf||推進しながら谷へ乗り込む|ターン後半に外足を蹴り、開いた山足へ乗って次のターンに入る。|上へ跳ばず前へ進むか
+4|ステップターン|平行踏み出し|34|PT|gm|cf||明確な荷重の移し替えを作る|後半に山足を平行に上へ踏み出し、その足で次を回る。|踏み出しで高さを稼げるか
+4|レールターン|電車ごっこ|1234|E|g|ebg|ksg|足首とひざだけで切れる感覚を知る|緩斜面で肩幅に開き、両足を同じだけ傾けて2本線を残す。|足を回さず、線が細いまま曲がるか
+4|カウボーイターン|ワイドスタンス|234|EB|gm|begj||両脚の傾きをそろえる|肩幅より広く構え、両ひざの間を空けたまま回る。|すねが平行に傾くか
+4|クローズスタンス||34|BU|gm|j||狭い支えでバランスを磨く|両足をつけて回り、余計な上体の動きをなくす。|内足に頼って揺れないか
+4|スタンス幅チェンジ||34|B|gm|gj||どの幅でも操作できるようにする|3ターンごとに狭い・普通・広いを替える。|幅が替わっても弧が変わらないか
+4|フルカービングの山回り仕上げ||234|E|gm|eb||板を信じて最後まで待つ|谷向きからひねらず傾け、板が山へ向くまで滑り切る。|途中で押して角を足していないか
+4|切れ込み切り上がり|Jターン|234|E|gm|ebh|s|1ターンの質を確かめる|直滑降から片方へ1回だけ曲がり、山側へ上がって止まる。|跡を見て、ずれ始めた場所を言えるか
+4|パーク・アンド・ライド||34|E|g|bg||傾けた角を保つ|緩斜面で早めに傾き、形を変えずサイドカットに任せる。|途中でぐらついて線が太くならないか
+4|内手で雪面タッチ||34|EU|m|eg||低い姿勢と大きな傾きを知る|ターン最大の所で内側の手を雪面近くまで下げる。|外足の圧が抜けず、肩だけ落ちないか|内倒しやすい人には先に外手タッチを行う
+4|外手でブーツタッチ||234|PEU|gm|bcd||くの字と外足荷重を作る|ターン中、外側の手で外足のブーツの横に触れにいく。|お尻が下がらず股関節から曲がるか
+4|ひざ横の手当て||123|EP|g|bce|s|外脚の使い方を手で確かめる|外ひざの外側を手で軽く内へ支えながら回る。|ひざだけ内に入らず、足裏から傾くか
+4|外腰に手|ヒップタッチ|23|UP|gm|bd|s|骨盤の向きと外腰を感じる|外側の手を腰に当て、腰が回り込まないか感じながら滑る。|外腰が前に出すぎないか
+4|内手上げ||234|U|gm|b|s|内肩の落ちを防ぐ|ターン中、内側の手を肩の高さに保つ。|肩の線が斜面とほぼ平行か
+4|ストック水平持ち|お盆ターン|1234|UB|gm|bdk|ksg|肩の傾きと向きを見える化する|束ねたストックを両手で横に持ち、胸の前で保つ。|棒が内側に傾かないか、弧と一緒に回りすぎないか
+4|肩のせストック||234|U|g|bd||肩の向きを感じる|ストックを肩の後ろに横に渡し、両手で支えて回る。|棒の傾きが斜面とそろうか|空いた緩斜面限定。転倒時に危険なため低速で行う
+4|ストック引きずり||1234|UE|gm|bak|ksg|肩を水平に近づける|両ストックの先を左右とも雪につけたまま滑る。|外側の先が雪から離れないか
+4|外ストック引きずり||234|UP|gm|bc|s|外側に上体を寄せる|外側のストックの先だけを、ブーツの横で引きずる。|手が後ろへ流れないか
+4|ノーストック||1234|BU|gm|akd|ksg|足元でバランスを取る|ストックを置き、腕を軽く前に構えて滑る。|腕を振って曲げていないか
+4|腕組みターン||23|UR|g|dek|g|腕の力みをなくす|腕を胸の前で組み、脚だけで回る。|肩から先に曲がろうとしないか|低速で行い、怖がる人は手を前に出すだけにする
+4|手をひざに||123|BU|g|agi|ksg|足首とひざを曲げたまま保つ|両手をひざの上に置き、低い姿勢で回る。|お尻が落ちず、すねが前に触れるか
+4|バンザイターン||123|B|g|agd|kg|腰が引けないようにする|両手を頭の上に伸ばし、高い姿勢で回る。|腰が折れず、足首に乗るか
+4|クローチングターン|タックターン|34|EB|gm|dgb||上体を静かに脚で操作する|クローチング姿勢のまま大きく回る。|足の傾きだけで弧が作れるか|速度が上がるため、空いた斜面で行う
+4|ベンディングターン|吸収切り替え|34|TEP|gm|fg||脚を曲げて切り替える|切り替えで脚を曲げて圧を抜き、谷回りで外脚を伸ばす。|頭が上下せず腰が前へ移るか
+4|ストレッチング切り替え|立ち上がり切り替え|123|TP|gm|fgi|s|動きを大きく見せて重心を運ぶ|切り替えで斜め前へ伸び、後半にかけてゆっくり曲がる。|真上でなく次の谷側へ伸びるか
+4|切り替えで一時停止|ニュートラル止め|234|TB|gm|abf|s|板を平らにする瞬間を作る|ターン間に両足で2秒、平らな板に乗ってから次へ入る。|中心に立ち、振り込まずに待てるか
+4|谷回りロング||34|ET|gm|efb||早い外足のとらえ|切り替え後、真下を向くまでを5つ数えて滑る。|後半の急ブレーキに頼らないか
+4|谷肩先行|クロスオーバー強調|34|TU|m|fi||体を次の内側へ運ぶ|ターン終わりに谷側の肩と腰を次の弧の中へ移す。|足が体の下を通り、腰が残らないか
+4|外脚ロング・内脚ショート||234|PE|gm|bcj|s|長短で傾きを作る|外脚を長く、内脚を曲げて短く使う。自転車をこぐように入れ替える。|内脚を曲げた分だけ傾くか
+4|内足引き|フットリトラクション|34|B|gm|aj||前後差と後傾を直す|ターン中、内足を常に後ろへ引き続ける。|内板のトップが出すぎないか
+4|ずれ大回り|スキッド大回り|1234|REP|gms|ehi|s|滑らかなずれで速度を保つ|角を立てすぎず、一定の幅でずれながら丸く回る。|跡の幅が初めから終わりまで同じか
+4|カービングとスキッドの交互||34|ER|m|eh|g|ずれの量を選べるようにする|2ターンずつ切れとずれを切り替える。|速度と弧を保ったまま替わるか
+4|砂時計|半径チェンジ|34|TRE|m|fe||弧の大きさを自在にする|大回りから中回り、小回りへ縮め、また広げて戻す。|つなぎ目でリズムが切れないか
+4|声出しカウントターン||1234|T|gm|ehf|ksg|左右の時間をそろえる|同じ数を声に出し、左右を同じ長さで回る。|苦手な側だけ早く終わらないか
+4|等速ターン||34|TE|m|eh||弧の丸さで速度を保つ|どの局面も同じ速さに感じるように滑る。|ブレーキの雪煙が後半に集中しないか
+4|足裏ローラー||23|BE|gm|aeg|s|局面ごとの乗り位置を知る|始めは母指球寄り、真ん中は土踏まず、終わりはかかとの手前を感じる。|足首が伸びて体が遅れないか
+4|滑走跡を見る||1234|E|gm|eb|sg|自分のターンを自分で判断する|新しい圧雪で3ターン滑り、止まって跡の幅と丸さを見る。|ずれ始めと左右差を本人が言えるか|コース脇の見えやすい場所で止まる
+
+5|プルーク小回り||12|RT|g|dfh|kg|足元で素早く向きを替える|小さなハの字のまま、真下へ細かく左右に足を回す。|上体が谷を向いたままか
+5|プルークウェーデルン||23|RTP|gm|dfk||外足の交代をリズムに乗せる|ハの字で左右へ小刻みに外足を押さえ、一定のテンポで下る。|左右の時間がそろい、ストックが合うか
+5|シュテム小回り||234|PT|m|cfk||短い時間で外足に乗り替える|小さな開き出しを使い、乗る、そろえるを小回りのテンポで行う。|開くたびに次の外足に乗るか
+5|ウェーデルン||34|RTU|gm|dfk||脚の連続した回旋を作る|浅い弧で左右へ滑らかに板を振り、リズムを保つ。|肩が静かで、止まる局面がないか
+5|ショートスイング||34|EPT|ms|dfh||強い角づけと反力を使う|短く強いエッジングから軽く跳び、空中で向きを替える。|着地から次のエッジングまで真下へ進むか
+5|ホップターン||34|RP|ms|deg||脚だけで板を回す|ほぼ止まった状態から両足で跳び、反対向きに着地する。|トップとテールが同時に上がり、肩が残るか|ひざに負担がかかるため回数を少なくする
+5|リーパーターン|リーパー|4|TB|m|fa||切り替えの軽さを強調する|ターン終わりの反力で前へ跳び、空中で角を替えて谷回りに着地する。|上でなく次の方向へ跳ぶか|圧雪の空いた斜面で行う
+5|ドルフィンターン||4|BP|gm|ag||前後の動きを大きくする|トップから跳び出し、トップから着地するイルカのような動きで回る。|着地で後ろに残らないか|前転しやすいため低速から行う
+5|片足小回り|外足小回り|4|PBT|g|cf||外足の交代を速くする|小回りで毎ターン内足を上げ、外足だけで回る。|足を上げ替えるとき体が上下しないか
+5|ステップ小回り|足踏み小回り|234|PTB|g|acf|g|小回りで左右へ乗り替える|1ターンに2、3歩足踏みしながら小回りする。|切り替えで必ず新しい外足に乗るか
+5|スケーティングから小回り||34|PT|g|acf||前への動きを小回りに移す|スケーティングを5歩行い、蹴りを小さくしながら小回りへつなぐ。|小回りになっても前に進むか
+5|大回りから小回り||234|TR|gm|fe|s|落ち着いた弧から短くする|大回り3つ、中回り3つ、小回り6つとつなぐ。|短くしても弧の前半が残るか
+5|ストック枠のぞき|フレームターン|34|UR|gm|d||谷向きの上体を保つ|ストック2本を縦に持って枠を作り、麓の目標を枠の中に入れ続ける。|枠が板と一緒に左右へ振れないか|転倒に備え、緩めの斜面で低速から行う
+5|両手ストック同時つき|ダブルストック|234|UT|gm|dk||上体の正対とリズムをそろえる|切り替えごとに両方のストックを同時に前へつく。|両手が前に残り、肩が回らないか
+5|ストック2回つき||34|UT|gm|kf||手先でなくリズムで滑る|同じ側を2回つつく間に1ターンを仕上げる。|急がず2回目まで弧を続けるか
+5|ストックなしで突くふり||23|UT|gm|k|g|手首で準備する動きを知る|ストックを持たず、手首だけで突く動作をする。|腕全体を振らないか
+5|早突き・遅突き||34|TU|m|kf||合うタイミングを自分で探す|わざと早く、次に遅く突き、最後に自然な時で突く。|違いを本人が言葉にできるか
+5|手をたたく切り替え||123|TU|g|kf|kg|切り替えの瞬間を意識する|ノーストックで、切り替えごとに体の前で手をたたく。|手が体の前から後ろへ行かないか
+5|細い廊下小回り|コリドー|234|TR|m|deh|g|幅と速度を一定に保つ|圧雪車の跡1本分など、決めた幅から出ずに下る。|後半に幅が広がらないか
+5|丸い小回り|スローショート|234|ETR|gm|eh|s|深い弧で速度を操る|できるだけ遅い小回りを、止まらず丸く続ける。|板が横まで回ってから次に入るか
+5|小回りカービング||4|ET|g|efb||短い弧でも切れをつなぐ|緩斜面でひねらず、素早い傾きの入れ替えだけで短く回る。|谷回りから跡が細いか
+5|小回りからホッケーストップ||234|ER|m|dh|g|いつでも止まれる姿勢を保つ|小回り中、合図で止まる。左右どちらでも行う。|止まったとき上体が谷を向くか
+5|横滑り入り小回り||34|RE|ms|deh||急斜面で速度を管理する|小回りのターン間に1メートルの横滑りを入れる。|横滑りが真下へ向かうか
+5|切り替え脱力||34|TP|m|fg||板の戻りを逃がさず使う|後半に圧をため、切り替えで脚の力を抜いて体の下を通す。|踏ん張り直しで動きが止まらないか
+5|小回りテンポ変化|メトロノーム|34|T|gm|fk|g|どの速さにも合わせる|ゆっくり6回、普通6回、速く6回を続ける。|速くしても足元の操作が小さくならないか
+
+6|コブの横断|こぶ越え斜滑降|234|BP|b|agi|s|吸収と伸ばしを安全に覚える|コブ斜面を斜めに横切り、山で脚を曲げ、谷で伸ばす。|頭の高さが変わらず、板が雪から離れないか
+6|コブの頂点で回す||234|RT|b|dei|s|板が回しやすい場所を知る|コブの頂点に止まり、足元を軸にその場で向きを替える。|頂点で板の前後が浮く感覚があるか
+6|コブ1個で1ターン停止||234|REB|b|hi|sg|1ターンずつ確実に止まる|1つ回って次のコブの手前で止まり、姿勢を整えて次へ行く。|止まったとき谷側を向いているか
+6|コブの横滑り降り||234|ER|b|ehi|s|速度を管理して下りる|横滑りでコブの背から溝へ下り、次の背でまた角をゆるめる。|腰が山側へ逃げないか
+6|コブでピボットスリップ||34|RU|b|deh||脚の入れ替えをコブで使う|コブの頂点で板を入れ替え、裏側を横滑りで下りる。|真下に下り、板が溝に落ちないか
+6|バンクターン|外側を回るライン|34|EP|b|eh||溝の外側で丸く滑る|溝の底でなく外側の壁に板を当て、壁に沿って回る。|板の正面から受けず、弧で当たるか
+6|ずらしライン||234|RE|b|ehi||衝撃の少ない滑りを作る|頂点で板を回し、コブの裏側で長くずらして速度を落とす。|裏側でずらす時間が続くか
+6|溝コブ吸収だけ|ストレート吸収|34|BP|b|ag||曲げ伸ばしの時機を合わせる|小さく浅いコブを2つか3つ、ほぼまっすぐ通って吸収する。|当たる前から脚が長く用意できているか|浅いコブに限り、出口の安全を確認する
+6|トップ押さえ|トップを落とす|34|BP|b|a||裏側で板を雪につける|頂点を越えたら両足を後ろへ引き、トップを裏側へ下ろす。|トップが空を向かないか
+6|コブ2個・3個つなぎ||234|T|b|fhi|g|無理なく連続数を増やす|2つで止まる、次は3つで止まる、と1つずつ増やす。|最後の1つも最初と同じ姿勢か
+6|コブでストック先行||34|UT|b|akf||体を次のコブへ向ける|頂点に着く前に次のコブの裏側を狙い、手を前に残して突く。|突いた手が後ろに取られないか
+6|整地で吸収小回り|仮想コブ|34|TP|gm|agf||コブの動きを整地で作る|整地の小回りで、切り替えは低く、谷回りで脚を伸ばす。|切り替えで伸び上がらないか
+6|整地で溝ライン描き||234|TR|gm|fh|g|コブのリズムを先に作る|整地に手袋など柔らかい目印を等間隔に置き、コブのテンポで回る。|目印ごとに速度がそろうか|目印は必ず回収する
+6|視線2個先||234|UT|b|if|s|足元を見ない|滑りながら2つ先のコブを見て、番号を声に出す。|顔が上がり、手が前にあるか
+6|コブの出入り||234|T|b|hi|g|途中で抜ける力をつける|コブへ横から入り、2つ滑って横へ抜ける。|怖くなる前に自分で抜けられるか|抜ける側の滑走者を確認する
+6|荒れ雪の両足滑走|悪雪の等荷重|234|PB|mb|bce||雪に足を取られない|スタンスをやや狭く、両足に乗って大きく滑らかに回る。|急な動きがなく、両板が同じ深さで進むか
+6|深雪の上下動|パウダーバウンス|234|BPT|gmb|af||浮き沈みのリズムを使う|直滑降で両足同時に曲げ伸ばし、浮く瞬間に浅く向きを替える。|片足だけ沈まないか|管理されたコース内で行う
+6|アイスバーンの薄い角||34|EP|ms|beh||硬い雪で急に力を入れない|角を立てすぎず、外足にゆっくり乗ってずれ幅を一定に保つ。|踏みつけて板がはじかれないか|転倒時に長く滑り落ちるため、空いた短い区間を選ぶ
+6|急斜面の1ターン止め||234|RET|s|hi|s|急斜面への不安を減らす|1ターンごとに横滑りで止まり、呼吸を整えて次へ入る。|谷へ向く前に手が前へ出るか
+
+7|先生の後追い|トレイン|123|T|gm|hi|kg|良い弧とリズムをまねる|指導者の跡をたどって滑る。順番を入れ替える。|前の人と十分な距離があるか|間隔を広く取り、急に止まらない
+7|影ふみ滑り|シャドースキー|234|T|gm|fh|pg|相手の動きに合わせる|後ろの人が前の人の弧と高さをまねる。|外見だけでなく切り替えの時が合うか|前後の間隔を保つ
+7|シンクロ小回り||34|TU|m|fk|pg|一定のリズムを保つ|横に十分離れて並び、声の合図でそろえて滑る。|先頭任せにせず左右がそろうか|接触しない間隔を取る
+7|鏡ターン|交差シンクロ|4|T|gm|f|p|左右対称に合わせる|2人が間隔を取り、互いに反対方向へ同時に回る。|近づく距離が毎回同じか|交差はせず、中央に安全な幅を残す
+7|赤信号青信号||1|E|g|hi|kg|合図で止まれるようにする|青で進み、黄でゆっくり、赤で止まる。|あわてず自分で止まれるか
+7|ピザとポテト||1|RE|g|hij|kg|形の切り替えを覚える|ピザでハの字、ポテトで平行にする。|足で形を替えているか
+7|動物まねっこ滑り||1|BU|g|agi|kg|姿勢の変化を楽しむ|ペンギン、ゴリラ、キリンなど、まねる動物を替えて滑る。|まねても足元の中心がぶれないか
+7|おみやげ拾い|雪タッチ|12|BP|g|gi|k|滑りながら深く曲がる|止まってから、次に滑りながら雪を拾い、後で立つ。|腰だけ折れずひざも曲がるか
+7|トンネルくぐり||1|B|g|gi|kg|低い姿勢で滑る|やわらかいポールなどの門を、低くなってくぐる。|くぐったあと中心で立ち上がれるか|硬いものや固定したロープは使わない
+7|お絵かきターン||12|RE|g|eh|kg|弧の形を意識する|雪面に大きなS、8の半分、にょろにょろなどを描く。|描いた跡を自分で説明できるか
+7|目印スラローム|コーンターン|123|RT|g|ef|kg|先を見て弧を作る|柔らかい目印を左右に並べ、外側を回る。|目印を過ぎる前に次を見るか|目印は必ず回収する
+7|スロー競争|いちばん遅い人|123|ER|g|eh|kg|丸く深い弧で減速する|止まらずに最も遅く着いた人が勝ち。|ハの字を広げるだけでなく弧を使うか
+7|ターン数チャレンジ||1234|T|gm|fh|kg|リズムと運動量を変える|決めた区間で、最多のターン数と最少のターン数に挑戦する。|数を増やしても形が崩れないか
+7|片側リーダー||234|T|gm|f|g|周りに合わせて滑る|先頭が弧の大きさを替え、後ろが合わせる。途中で先頭を交代する。|変化に体でなく足元で合わせられるか|前後の間隔を広く取る
+7|ストックで引っ張り|プルーク補助|1|EB|g|hi|ps|安心して制動を覚える|指導者が前で支え、受講者はハの字で少しずつ減速する。|引っ張られて腰が後ろに残らないか|指導者が行い、ストックの先を体へ向けない
+7|後ろ向き滑走|スイッチ|234|BE|g|ag||逆の足場で中心を探す|緩斜面でハの字を逆に作り、後ろへゆっくり滑る。|肩越しに進む方向を見ているか|見張りの人を置き、空いた緩斜面で行う
+7|目を閉じて滑る||34|B|g|ag|p|足裏の感覚を研ぐ|相手の声の誘導で、平らに近い斜面を2、3秒だけ目を閉じる。|足裏の圧が偏っていないか|貸し切りに近い場所で、指導者の管理下に限る
+7|音と無音||1234|EP|gm|egh|sg|雪面との当たりを耳で知る|できるだけ静かに、次に大きな音を出して滑り、違いを比べる。|急なエッジングで音が跳ねないか
+7|大げさと正反対||234|B|gm|abd|g|良い動きとの差に気づく|わざと後傾や内倒をしてから正しい形に戻し、違いを感じる。|どちらが楽に操作できるかを言えるか|転びにくい緩斜面で軽く行う
+7|左右どちらが得意||1234|T|gm|bcf|sg|左右差を見つける|同じ練習を左右3回ずつ行い、得意な側の感覚を言葉にする。|得意側の動きを苦手側へ移せるか
+7|10点満点の荷重||234|P|gm|bc|sg|荷重の量を自覚する|外足への荷重を10点中5点、8点、10点と変えて滑る。|本人の点数と見た目が合うか
+7|スパイス・リレー|課題つなぎ|1234|T|gm|f|g|種目を滑りに結びつける|1人が種目を1つ決めて5ターン、続けて全員が普通に5ターン滑る。|普通の滑りに戻しても感覚が残るか
+`.trim().split('\n').filter(Boolean).map(l=>{const a=l.split('|');return{c:+a[0],n:a[1],o:a[2],l:a[3],s:a[4],t:a[5],y:a[6],u:a[7],a:a[8],h:a[9],p:a[10],w:a[11]||'',all:l}});
+const $=i=>document.getElementById(i),E=[...document.querySelectorAll('#sy,#ca,#te,#au')];
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt()+96)).replace(/[・\s]/g,'');
+let st={l:'',s:'',y:'',c:'',t:'',u:'',q:''};
+let menu=get('bari-menu',[]).filter(n=>D.some(d=>d.n===n)),all=false;
+const names=(m,k)=>[...k].map(c=>m[c]).join('、');
+D.forEach(d=>d.k=norm([d.n,d.o,d.a,d.h,d.p,names(SK,d.s),names(SY,d.y)].join(' ')));
+$('total').textContent=D.length;
+const opts=(id,m)=>$(id).innerHTML='<option value="">すべて</option>'+Object.entries(m).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+opts('sy',SY);opts('ca',CA);opts('te',TE);opts('au',AU);
+const M={sy:'y',ca:'c',te:'t',au:'u'};
+const chips=(id,m,f)=>{$(id).innerHTML=Object.entries(m).map(([k,v])=>`<button type="button" data-k="${k}">${v}</button>`).join('');$(id).onclick=e=>{const k=e.target.dataset.k;if(k){st[f]=st[f]===k?'':k;draw()}}};
+chips('lv',LV,'l');chips('sk',SK,'s');
+const card=d=>`<article><details${all?' open':''}><summary><h3>${d.n}${d.o?`<small>${d.o}</small>`:''}</h3><p class="aim">${d.a}</p><div class="m"><span class="lv" aria-label="${names(LV,d.l)}">${['初','中','上','エ'].map((x,i)=>`<i${d.l.includes(i+1)?' class="y"':''}>${x}</i>`).join('')}</span><span class="k">${[...d.s].map(s=>`<b>${SK[s]}</b>`).join('')}</span></div></summary><div class="x"><dl><dt>やり方</dt><dd>${d.h}</dd><dt>見る点</dt><dd>${d.p}</dd><dt>効く悩み</dt><dd>${names(SY,d.y)}</dd><dt>斜面</dt><dd>${names(TE,d.t)}</dd>${d.u?`<dt>向く対象</dt><dd>${names(AU,d.u)}</dd>`:''}${d.w?`<dt class="w1">注意</dt><dd>${d.w}</dd>`:''}</dl></div></details><button class="add" type="button" data-n="${d.n}"></button></article>`;
+const marks=()=>{document.querySelectorAll('.add').forEach(b=>{const on=menu.includes(b.dataset.n);b.setAttribute('aria-pressed',on);b.textContent=on?'✓':'＋';b.setAttribute('aria-label',b.dataset.n+'をメニューに'+(on?'入れた。外す':'入れる'))});$('go').hidden=!menu.length;$('go').style.display=menu.length?'':'none';$('go').textContent=`今日のメニュー ${menu.length}種目`;put('bari-menu',menu)};
+const draw=()=>{
+ const q=st.q.split(/\s+/).map(norm).filter(Boolean);
+ let r=D.filter(d=>(!st.l||d.l.includes(st.l))&&(!st.s||d.s.includes(st.s))&&(!st.y||d.y.includes(st.y))&&(!st.t||d.t.includes(st.t))&&(!st.u||d.u.includes(st.u))&&(st.c===''||d.c==st.c)&&q.every(w=>d.k.includes(w)));
+ if(st.s)r.sort((a,b)=>a.s.indexOf(st.s)-b.s.indexOf(st.s));
+ $('list').innerHTML=CA.map((c,i)=>{const g=r.filter(d=>d.c===i);return g.length?`<section><h2><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${GL[i]}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>${c}<small>${g.length}</small></h2><div class="g">${g.map(card).join('')}</div></section>`:''}).join('')||'<p id="no">合う種目がありません。条件を1つ外してみてください。</p>';
+ $('n').textContent=r.length;
+ for(const [id,f] of [['lv','l'],['sk','s']])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st[f]));
+ E.forEach(e=>{e.value=st[M[e.id]];e.classList.toggle('on',e.value!=='')});
+ if($('q').value!==st.q)$('q').value=st.q;
+ $('clr').hidden=!Object.values(st).some(v=>v!=='');
+ $('open').textContent=all?'すべて閉じる':'すべて開く';marks();
+};
+E.forEach(e=>e.onchange=()=>{st[M[e.id]]=e.value;draw()});
+$('q').oninput=e=>{st.q=e.target.value;draw()};$('f').onsubmit=e=>{e.preventDefault();$('q').blur()};
+$('clr').onclick=()=>{for(const k in st)st[k]='';draw()};
+$('open').onclick=()=>{all=!all;document.querySelectorAll('#list details').forEach(d=>d.open=all);$('open').textContent=all?'すべて閉じる':'すべて開く'};
+$('list').onclick=e=>{const b=e.target.closest('.add');if(b){const n=b.dataset.n;menu=menu.includes(n)?menu.filter(x=>x!==n):[...menu,n];marks()}};
+const ml=()=>{$('ml').innerHTML=menu.map((n,i)=>`<li><span>${n}</span><button type="button" data-u="${i}" aria-label="${n}を上へ"${i?'':' disabled style="visibility:hidden"'}>↑</button><button type="button" data-x="${i}" aria-label="${n}を外す">×</button></li>`).join('')||'<li>まだ種目がありません。</li>';$('cp').textContent='文章でコピー'};
+$('go').onclick=()=>{ml();$('dlg').showModal()};$('cl').onclick=()=>$('dlg').close();
+$('ml').onclick=e=>{const{u,x}=e.target.dataset;if(u){const i=+u;[menu[i-1],menu[i]]=[menu[i],menu[i-1]]}else if(x)menu.splice(+x,1);else return;ml();marks()};
+$('rm').onclick=()=>{menu=[];ml();marks()};
+$('cp').onclick=async()=>{const t=menu.map((n,i)=>{const d=D.find(d=>d.n===n);return`${i+1}. ${n}（${names(LV,d.l)}）\nねらい：${d.a}\nやり方：${d.h}\n見る点：${d.p}${d.w?'\n注意：'+d.w:''}`}).join('\n\n');try{await navigator.clipboard.writeText(t);$('cp').textContent='コピーしました'}catch{$('cp').textContent='コピーできませんでした'}};
+draw();
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+let seen=false;try{seen=localStorage.getItem('bari-tip')==='1'}catch{}
+const tip=t=>{if(!app&&!seen){$('tt').textContent=t;$('tip').hidden=false}};
+if(ios)tip('ホーム画面に置くには、Safariの共有ボタンから「ホーム画面に追加」を選びます。');
+let ev;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('ins').hidden=false;tip('ホーム画面に置くと、アプリのように開けます。')});
+$('ins').onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;$('tip').hidden=true};
+addEventListener('appinstalled',()=>{$('tip').hidden=true});
+$('tx').onclick=()=>{$('tip').hidden=true;try{localStorage.setItem('bari-tip','1')}catch{}};
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('sw.js').catch(()=>{$('off').textContent='オフライン用の保存ができませんでした。電波のある所で開き直してください。'});
+ navigator.serviceWorker.ready.then(()=>{$('off').textContent='オフライン用の保存が済んでいます。電波がなくても使えます。'});
+}
+}
+</script></body></html>
