@@ -1,5 +1,5 @@
 // 中身を更新したら VERSION を別の文字に変えてください。利用者の端末に新しい版が届きます。
-const VERSION='1a0e4cb61b';
+const VERSION='e13dae0ee4';
 const PREFIX='bari-',CACHE=PREFIX+VERSION;
 const FILES=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable.png", "apple-touch-icon.png"];
 self.addEventListener('install',e=>e.waitUntil(
